@@ -4,6 +4,10 @@ Newest first. Times are Hawaii time (HST).
 
 ---
 
+## The stories page is a found journal
+**Fri Dec 25, 2026** (no new version: this repo has none; no migration)
+- Changed: each story on the Safe Room page is a taped-in journal page with its title in quotes, in new fonts (from Google Fonts). Removed: the old dark list layout and the red divider between stories.
+
 ## The name words, one list for every game
 **Sun Nov 8, 2026 · 10:02 PM HST** (no new version: this repo has none; no migration)
 - Added: one master list of the words player names are made from (40 adjectives, 40 nouns, "Neon Modem"), which every game copies. Removed: nothing here (the games drop their old words).
