@@ -175,7 +175,8 @@ function show(s){var a=document.createElement("article"),m=s.title.match(/^(.+? 
  var title=m?"&ldquo;"+esc(m[3])+"&rdquo;":esc(s.title);
  var tale=(m?'<a class="t" href="/story/'+s.id+'">'+esc(m[1])+'</a> from <a class="t" href="/map/'+encodeURIComponent(s.map)+'">'+esc(m[2])+"</a> &middot; ":"")+"chapter "+s.chapter;
  var when='<a class="t" href="/day/'+s.day+'">'+MON[s.day.slice(5,7)-1]+" "+Number(s.day.slice(8))+"</a>"+(m?" &middot; "+esc(m[2]):"")+' &middot; <a class="t" href="/server/'+encodeURIComponent(s.server)+'">'+esc(s.server)+"</a>";
- a.innerHTML='<div class="when">'+when+"</div><h2>"+title+'</h2><div class="tale">'+tale+"</div>"+pic(s.id,1)+"<p>"+esc(s.body)+'</p><div class="pics">'+pic(s.id,2)+pic(s.id,3)+'</div><span class="stain"></span>';list.appendChild(a);if(one)near(s)}
+ a.innerHTML='<div class="when">'+when+"</div><h2>"+title+'</h2><div class="tale">'+tale+"</div>"+pic(s.id,1)+"<p>"+esc(s.body)+'</p><div class="pics">'+pic(s.id,2)+pic(s.id,3)+'</div><span class="stain"></span>';list.appendChild(a);if(one){near(s);older(s)}}
+function older(s){fetch("/api/stories?limit=1&before="+s.id).then(function(r){return r.json()}).then(function(d){held=d.stories||[];more.hidden=!held.length}).catch(function(){})}   // a chapter's own page turns back too
 function near(s){fetch("/api/stories?limit=50&map="+encodeURIComponent(s.map)).then(function(r){return r.json()}).then(function(d){   // the chapters just before and after this one on the same level
  var l=(d.stories||[]).sort(function(x,y){return x.id-y.id}),i=l.findIndex(function(x){return x.id===s.id}),n=document.createElement("div"),h="";
  function lk(c,t){var m=c.title.match(/^(.+? #\\d+) from/);return '<a href="/story/'+c.id+'">'+t.replace("#",esc(m?m[1]:c.title))+"</a>"}

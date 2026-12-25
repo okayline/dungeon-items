@@ -6,7 +6,7 @@ Newest first. Times are Hawaii time (HST).
 
 ## Stories: straight pages, one page back
 **Fri Dec 25, 2026** (no new version: this repo has none; no migration)
-- Changed: "Turn back a page" opens the previous story on its own page. Removed: the journal page tilt, and loading older stories underneath.
+- Changed: "Turn back a page" opens the previous story on its own page, and each story page has it too. Removed: the journal page tilt, and loading older stories underneath.
 
 ## The stories page is a found journal
 **Fri Dec 25, 2026** (no new version: this repo has none; no migration)
