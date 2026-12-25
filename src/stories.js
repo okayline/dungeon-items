@@ -1,7 +1,7 @@
 // Stories: the written chapters of what happens on the L4D servers (migration 008).
 //   POST /rpc/stories/add    with  x-stories-key: <STORIES_KEY secret>  and a JSON array [{ day, server, map, title, body, facts }].
 //                            The chapter number is the next one for that day, picked here, never by the caller. Without the key: 404.
-//   GET  /api/stories        public, newest first. ?day=YYYY-MM-DD for one day, ?before=ID&limit=N (up to 50).
+//   GET  /api/stories        public, newest first. ?day=YYYY-MM-DD for one day, ?before=ID&limit=N (up to 50), ?after=ID for newer ones, oldest first.
 //                            ?id=ID for one chapter, ?map=MAP for one level's chapters, ?server=NAME for one server's.
 //   GET  /stories            the stories as a page. /story/<id> (one chapter) and /map/<map> (every chapter of a level) /server/<name> (every chapter of a server) and /day/<YYYY-MM-DD> (a Hawaii day) are the same page.
 //   POST /rpc/stories/seal   (same key) seals any chapter that is not on the ledger yet (the ones saved before sealing existed); safe to repeat.
@@ -96,11 +96,12 @@ export async function storiesCall(req, env) {
 }
 
 export async function listStories(db, params) {
-  const day = params.get("day"), before = Number(params.get("before")) || 0, one = Number(params.get("id")) || 0, map = params.get("map"), server = params.get("server");
+  const day = params.get("day"), before = Number(params.get("before")) || 0, one = Number(params.get("id")) || 0, after = Number(params.get("after")) || 0, map = params.get("map"), server = params.get("server");
   const limit = Math.min(Math.max(Number(params.get("limit")) || 20, 1), 50);
   const where = [], args = [];
   if (day) { if (!DAY.test(day)) return { error: "day is YYYY-MM-DD." }; where.push("day = ?"); args.push(day); }
   if (before > 0) { where.push("id < ?"); args.push(before); }
+  if (after > 0) { where.push("id > ?"); args.push(after); }
   if (one > 0) { where.push("id = ?"); args.push(one); }
   if (map) { where.push("map = ?"); args.push(map); }
   if (server) { where.push("server = ?"); args.push(server); }
@@ -109,7 +110,7 @@ export async function listStories(db, params) {
     `SELECT id, day, chapter, server, map, title, body, created_at, series FROM (
        SELECT id, day, chapter, server, map, title, body, created_at,
               COALESCE(series, ROW_NUMBER() OVER (PARTITION BY map ORDER BY created_at, id)) AS series FROM stories
-     ) ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY id DESC LIMIT ?`
+     ) ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY id ${after > 0 ? "ASC" : "DESC"} LIMIT ?`
   ).bind(...args, limit).all();
   return { stories: results, next: results.length === limit ? results[results.length - 1].id : null };
 }
@@ -160,7 +161,8 @@ p{margin:0;font-size:21px;line-height:34px;white-space:pre-wrap}
 a.t{color:inherit;margin:0}article a.t{color:#8f1f18;text-decoration:underline}article a.t:hover{color:#c9382e}
 a,button{color:#d9534a;background:none;border:0;font:inherit;cursor:pointer;padding:0;margin-top:1.6rem}
 a:hover,button:hover{text-decoration:underline}
-</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Special+Elite&family=Crimson+Text:ital@0;1&display=swap"></head><body><header><div><h1><a href="/" id="home" style="color:inherit;text-decoration:none;margin:0">Stories from the Safe Room</a></h1><div class="sub">tales from the past week on ~*~88x31~*~ cLuB l4d servers</div></div></header><main><div id="list"></div><button id="more" hidden>&laquo; Turn back a page</button></main>
+nav{display:flex;justify-content:space-between}nav a{text-decoration:none}nav a:hover{text-decoration:underline}#fwd{margin-left:auto}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Special+Elite&family=Crimson+Text:ital@0;1&display=swap"></head><body><header><div><h1><a href="/" id="home" style="color:inherit;text-decoration:none;margin:0">Stories from the Safe Room</a></h1><div class="sub">tales from the past week on ~*~88x31~*~ cLuB l4d servers</div></div></header><main><div id="list"></div><nav><button id="more" hidden>&laquo; Turn back a page</button><a id="fwd" hidden>Turn forward a page &raquo;</a></nav></main>
 <script>
 var next=null,all=false,held=[],list=document.getElementById("list"),more=document.getElementById("more");
 var path=location.pathname,pm=path.match(/^\\/(story|map|server|day)\\/([^\\/]+)$/),one=pm&&pm[1]==="story"?pm[2]:null,lvl=pm&&pm[1]==="map"?decodeURIComponent(pm[2]):null,srv=pm&&pm[1]==="server"?decodeURIComponent(pm[2]):null,dy=pm&&pm[1]==="day"?pm[2]:null;
@@ -175,13 +177,9 @@ function show(s){var a=document.createElement("article"),m=s.title.match(/^(.+? 
  var title=m?"&ldquo;"+esc(m[3])+"&rdquo;":esc(s.title);
  var tale=(m?'<a class="t" href="/story/'+s.id+'">'+esc(m[1])+'</a> from <a class="t" href="/map/'+encodeURIComponent(s.map)+'">'+esc(m[2])+"</a> &middot; ":"")+"chapter "+s.chapter;
  var when='<a class="t" href="/day/'+s.day+'">'+MON[s.day.slice(5,7)-1]+" "+Number(s.day.slice(8))+"</a>"+(m?" &middot; "+esc(m[2]):"")+' &middot; <a class="t" href="/server/'+encodeURIComponent(s.server)+'">'+esc(s.server)+"</a>";
- a.innerHTML='<div class="when">'+when+"</div><h2>"+title+'</h2><div class="tale">'+tale+"</div>"+pic(s.id,1)+"<p>"+esc(s.body)+'</p><div class="pics">'+pic(s.id,2)+pic(s.id,3)+'</div><span class="stain"></span>';list.appendChild(a);if(one){near(s);older(s)}}
+ a.innerHTML='<div class="when">'+when+"</div><h2>"+title+'</h2><div class="tale">'+tale+"</div>"+pic(s.id,1)+"<p>"+esc(s.body)+'</p><div class="pics">'+pic(s.id,2)+pic(s.id,3)+'</div><span class="stain"></span>';list.appendChild(a);if(one){older(s);newer(s)}}
 function older(s){fetch("/api/stories?limit=1&before="+s.id).then(function(r){return r.json()}).then(function(d){held=d.stories||[];more.hidden=!held.length}).catch(function(){})}   // a chapter's own page turns back too
-function near(s){fetch("/api/stories?limit=50&map="+encodeURIComponent(s.map)).then(function(r){return r.json()}).then(function(d){   // the chapters just before and after this one on the same level
- var l=(d.stories||[]).sort(function(x,y){return x.id-y.id}),i=l.findIndex(function(x){return x.id===s.id}),n=document.createElement("div"),h="";
- function lk(c,t){var m=c.title.match(/^(.+? #\\d+) from/);return '<a href="/story/'+c.id+'">'+t.replace("#",esc(m?m[1]:c.title))+"</a>"}
- if(i>0)h+=lk(l[i-1],"&laquo; #");if(i>0&&i<l.length-1)h+=" &nbsp; ";if(i>=0&&i<l.length-1)h+=lk(l[i+1],"# &raquo;");
- n.innerHTML=h;list.appendChild(n)}).catch(function(){})}
+function newer(s){fetch("/api/stories?limit=1&after="+s.id).then(function(r){return r.json()}).then(function(d){var c=(d.stories||[])[0],f=document.getElementById("fwd");if(c){f.href="/story/"+c.id;f.hidden=false}}).catch(function(){})}
 function done(){more.hidden=!(held.length||next);if(!list.children.length)list.textContent=pm?"No such chapter.":"No chapters this week."}
 var q=one?"id="+one:lvl?"map="+encodeURIComponent(lvl):srv?"server="+encodeURIComponent(srv):dy?"day="+encodeURIComponent(dy):"";
 function load(){

@@ -4,6 +4,10 @@ Newest first. Times are Hawaii time (HST).
 
 ---
 
+## Stories: turn forward a page
+**Fri Dec 25, 2026** (no new version: this repo has none; no migration)
+- Added: "Turn forward a page" on story pages; the stories API can list newer stories (`after`). Removed: the links to other tales from the same level.
+
 ## Stories: straight pages, one page back
 **Fri Dec 25, 2026** (no new version: this repo has none; no migration)
 - Changed: "Turn back a page" opens the previous story on its own page, and each story page has it too. Removed: the journal page tilt, and loading older stories underneath.

@@ -114,3 +114,10 @@ test("the feed lists the newest chapters as RSS, each linking to its own page", 
   assert.match(t, /<link>https:\/\/stories\.88x31\.app\/story\/1<\/link>/);
   assert.match(t, /Zoey held the &lt;hallway&gt;\./);
 });
+
+test("after=ID gives the newer chapters, the nearest one first", async () => {
+  const db = fakeD1();
+  for (const id of [1, 2, 3]) db.raw.prepare("INSERT INTO stories (id, day, chapter, server, map, title, body, created_at) VALUES (?, '2026-10-27', ?, 'versus', 'm', 't', 'b', 1)").run(id, id);
+  assert.deepEqual((await listStories(db, new URLSearchParams("after=1&limit=1"))).stories.map((s) => s.id), [2]);
+  assert.deepEqual((await listStories(db, new URLSearchParams("after=3"))).stories, []);
+});
