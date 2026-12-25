@@ -146,7 +146,7 @@ header{border-bottom:3px solid var(--red);background:#151212;text-align:center;p
 h1{font:400 34px/1.2 "Special Elite",monospace;letter-spacing:4px;text-transform:uppercase;margin:0}
 .sub{color:var(--dim);font-style:italic;margin-top:8px}
 main{max-width:760px;margin:0 auto;padding:56px 16px 80px}
-article{position:relative;margin:0 0 56px;transform:rotate(-.5deg);padding:76px 80px 76px 116px;color:#2a211a;background-color:#e4d9bd;background-image:radial-gradient(circle at 88% 12%,rgba(120,80,30,.22),transparent 22%),radial-gradient(circle at 8% 92%,rgba(110,60,20,.28),transparent 26%);box-shadow:inset 0 0 80px rgba(110,75,35,.45),0 24px 60px rgba(0,0,0,.7)}
+article{position:relative;margin:0 0 56px;padding:76px 80px 76px 116px;color:#2a211a;background-color:#e4d9bd;background-image:radial-gradient(circle at 88% 12%,rgba(120,80,30,.22),transparent 22%),radial-gradient(circle at 8% 92%,rgba(110,60,20,.28),transparent 26%);box-shadow:inset 0 0 80px rgba(110,75,35,.45),0 24px 60px rgba(0,0,0,.7)}
 article:before{content:"";position:absolute;top:0;bottom:0;left:66px;width:2px;background:rgba(179,38,30,.45)}
 article:after{content:"";position:absolute;top:-16px;left:50%;width:150px;height:34px;margin-left:-75px;background:rgba(205,190,150,.75);transform:rotate(2deg)}
 .stain{position:absolute;right:-26px;bottom:140px;width:90px;height:90px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(110,14,10,.8) 0 45%,rgba(110,14,10,.35) 55%,transparent 70%)}
@@ -182,12 +182,14 @@ function near(s){fetch("/api/stories?limit=50&map="+encodeURIComponent(s.map)).t
  if(i>0)h+=lk(l[i-1],"&laquo; #");if(i>0&&i<l.length-1)h+=" &nbsp; ";if(i>=0&&i<l.length-1)h+=lk(l[i+1],"# &raquo;");
  n.innerHTML=h;list.appendChild(n)}).catch(function(){})}
 function done(){more.hidden=!(held.length||next);if(!list.children.length)list.textContent=pm?"No such chapter.":"No chapters this week."}
-function load(){var q=one?"id="+one:lvl?"map="+encodeURIComponent(lvl):srv?"server="+encodeURIComponent(srv):dy?"day="+encodeURIComponent(dy):"";
- if(next)q+=(q?"&":"")+"before="+next;
+var q=one?"id="+one:lvl?"map="+encodeURIComponent(lvl):srv?"server="+encodeURIComponent(srv):dy?"day="+encodeURIComponent(dy):"";
+function load(){
  fetch("/api/stories"+(q?"?"+q:"")).then(function(r){return r.json()}).then(function(d){
  var st=d.stories||[];next=d.next;
  st.forEach(function(s){if(all||ld(s.created_at)>=cutoff)show(s);else held.push(s)});
  done()}).catch(function(){list.textContent="Couldn't load the stories."})}
-more.onclick=function(){all=true;held.splice(0).forEach(show);if(next)load();else done()};
+function turn(c){if(c)location.href="/story/"+c.id}
+more.onclick=function(){if(held.length)return turn(held[0]);   // one older chapter, on its own page
+ fetch("/api/stories?limit=1&before="+next+(q?"&"+q:"")).then(function(r){return r.json()}).then(function(d){turn((d.stories||[])[0])})};
 load();
 </script></body></html>`;

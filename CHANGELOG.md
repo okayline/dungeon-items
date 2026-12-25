@@ -4,6 +4,10 @@ Newest first. Times are Hawaii time (HST).
 
 ---
 
+## Stories: straight pages, one page back
+**Fri Dec 25, 2026** (no new version: this repo has none; no migration)
+- Changed: "Turn back a page" opens the previous story on its own page. Removed: the journal page tilt, and loading older stories underneath.
+
 ## The stories page is a found journal
 **Fri Dec 25, 2026** (no new version: this repo has none; no migration)
 - Changed: each story on the Safe Room page is a taped-in journal page with its title in quotes, in new fonts (from Google Fonts). Removed: the old dark list layout and the red divider between stories.
