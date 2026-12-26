@@ -4,6 +4,10 @@ Newest first. Times are Hawaii time (HST).
 
 ---
 
+## Stories: Meta's AI crawler asked to stay out
+**Fri Dec 25, 2026** (no new version: this repo has none; no migration)
+- Added: a robots.txt on the stories site that tells meta-externalagent not to crawl it. Removed: nothing.
+
 ## Stories: turn forward a page
 **Fri Dec 25, 2026** (no new version: this repo has none; no migration)
 - Added: "Turn forward a page" on story pages; the stories API can list newer stories (`after`). Removed: the links to other tales from the same level.

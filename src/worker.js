@@ -68,6 +68,8 @@ export default {
       const c = await copyHistory(env.DB, url.searchParams);
       return c ? json(c, 200, { "cache-control": "public, max-age=60" }) : json({ error: "No such copy." }, 404);
     }
+    // asks Meta's AI training crawler to stay off the stories; link previews (facebookexternalhit) are a different one
+    if (url.pathname === "/robots.txt" && url.hostname.startsWith("stories.")) return new Response("User-agent: meta-externalagent\nDisallow: /\n", { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=300" } });
     if (url.pathname.startsWith("/api/stories/picture/")) return (await servePicture(env, url.pathname)) || json({ error: "No such picture." }, 404);
     if (url.pathname === "/stories/feed.xml") return new Response(await storiesFeed(env.DB, url.origin), { headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": "public, max-age=300" } });
     if (url.pathname === "/api/stories") { const r = await listStories(env.DB, url.searchParams); return r.error ? json(r, 400) : json(r, 200, { "cache-control": "public, max-age=60" }); }

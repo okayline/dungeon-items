@@ -121,3 +121,10 @@ test("after=ID gives the newer chapters, the nearest one first", async () => {
   assert.deepEqual((await listStories(db, new URLSearchParams("after=1&limit=1"))).stories.map((s) => s.id), [2]);
   assert.deepEqual((await listStories(db, new URLSearchParams("after=3"))).stories, []);
 });
+
+test("robots.txt on a stories.* address keeps Meta's AI crawler out; other addresses have none", async () => {
+  const { default: worker } = await import("../src/worker.js");
+  const env = { DB: fakeD1() };
+  assert.equal(await (await worker.fetch(new Request("https://stories.88x31.app/robots.txt"), env)).text(), "User-agent: meta-externalagent\nDisallow: /\n");
+  assert.equal((await worker.fetch(new Request("https://dungeon-items.example.dev/robots.txt"), env)).status, 404);
+});
